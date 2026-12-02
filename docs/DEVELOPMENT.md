@@ -1,4 +1,4 @@
-# ShopTally: notes for Claude Code
+# ShopTally: development notes
 
 Stock, sales and MoMo reconciliation for small shops in Ghana.
 Backend: FastAPI, SQLAlchemy 2, Pydantic v2, PyJWT, bcrypt (backend/app).
