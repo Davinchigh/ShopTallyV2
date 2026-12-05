@@ -1,6 +1,7 @@
 import logging
+from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -17,10 +18,19 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
-def register(body: Register, db: Session = Depends(get_db)) -> Token:
+def register(body: Register, request: Request, db: Session = Depends(get_db)) -> Token:
     email = body.email.lower()
     if email == DEMO_EMAIL or db.scalar(select(Shop).where(Shop.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists")
+    network = throttle.key("signup", throttle.client_address(request))
+    wait = throttle.take(db, network, throttle.SIGNUPS_PER_NETWORK, timedelta(hours=1))
+    wait = wait or throttle.take(db, throttle.key("signup-site", "all"), throttle.SIGNUPS_PER_SITE, timedelta(days=1))
+    if wait:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many new shops just now. Try again later, or look around the demo shop.",
+            headers={"Retry-After": str(wait)},
+        )
     shop = Shop(name=body.shop_name.strip(), email=email, password_hash=hash_password(body.password))
     db.add(shop)
     db.commit()
@@ -31,7 +41,8 @@ def register(body: Register, db: Session = Depends(get_db)) -> Token:
 def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)) -> Token:
     email = form.username.lower()
     # Locking the demo shop would protect nothing and let one visitor shut out everyone else.
-    wait = 0 if email == DEMO_EMAIL else throttle.seconds_locked(email)
+    attempts = throttle.key("login", email)
+    wait = 0 if email == DEMO_EMAIL else throttle.take(db, attempts, throttle.MAX_FAILURES, throttle.LOCK_WINDOW)
     if wait:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
@@ -40,9 +51,8 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
         )
     shop = db.scalar(select(Shop).where(Shop.email == email))
     if shop is None or not verify_password(form.password, shop.password_hash):
-        throttle.record_failure(email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
-    throttle.clear(email)
+    throttle.clear(db, attempts)  # only wrong passwords stay counted
     shop_id = shop.id
     if email == DEMO_EMAIL:
         try:

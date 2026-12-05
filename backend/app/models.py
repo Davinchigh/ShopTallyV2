@@ -119,3 +119,13 @@ class Payment(Base):
     sale_id: Mapped[int | None] = mapped_column(ForeignKey("sales.id"), nullable=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class Attempt(Base):
+    """One counted try (a wrong password or a new account), kept so limits hold across server instances."""
+
+    __tablename__ = "attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(80), index=True)  # a hash: never a raw email or address
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)

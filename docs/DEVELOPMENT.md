@@ -35,4 +35,4 @@ CI (.github/workflows/ci.yml) runs all of the above against MySQL. Keep it green
 
 ## Next up
 
-See "What I'd add next" in README.md. Before deploying publicly: Alembic migrations, a privacy notice in the app, and moving the login throttle (backend/app/throttle.py) to Redis if the API runs more than one worker.
+See "What I'd add next" in README.md. Before deploying publicly: Alembic migrations, and a privacy notice in the app. Login and sign-up limits (backend/app/throttle.py) are counted in the database; move them to Redis only if that table gets busy.
