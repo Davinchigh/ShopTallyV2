@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
     # How far apart (in minutes) a sale and a MoMo payment can be and still be matched by amount.
     match_window_minutes: int = 30
+    # Paystack test or live secret key (sk_test_... / sk_live_...). Empty: MoMo prompts run on the built-in simulator.
+    paystack_secret_key: str = ""
+    # Optional webhook signing secret (whsec_...). Without it, webhooks are checked with the older x-paystack-signature.
+    paystack_webhook_secret: str = ""
+    # Sentry DSN for error reports (shoptally-api project). Empty: no monitoring.
+    sentry_dsn: str = ""
 
     def check(self) -> None:
         """Refuse to start in production with the placeholder signing key."""

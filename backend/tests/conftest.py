@@ -3,6 +3,9 @@ import os
 # Point the app at a throwaway database before it is imported. CI overrides this with MySQL.
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 os.environ.setdefault("JWT_SECRET", "test-secret-with-enough-length-0123456789")
+# A local .env may hold real (test) keys; tests must never report errors or call Paystack.
+for name in ("SENTRY_DSN", "PAYSTACK_SECRET_KEY", "PAYSTACK_WEBHOOK_SECRET"):
+    os.environ[name] = ""
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

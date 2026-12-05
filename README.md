@@ -1,17 +1,32 @@
-# ShopTally
+# ShopTally (version 2)
 
-Stock, sales and mobile money reconciliation for small shops.
+Stock, sales and mobile money for small shops: a till that sends MoMo payment prompts, and reconciliation for money sent the old way.
+
+Version 2 adds the redesigned till, MoMo prompts through Paystack (test mode), and error monitoring. Version 1 stays as it was at [Davinchigh/shoptally](https://github.com/Davinchigh/shoptally).
 
 A provisions shop in Accra can take dozens of MoMo payments a day. At closing time the owner has two lists that should agree: the sales they recorded and the money that actually landed on their MoMo wallet. Checking them by hand is slow, so short payments, forgotten sales and "I've sent it" payments that never arrived slip through. ShopTally keeps the stock and sales side, reads the MoMo statement, matches every payment to a sale, and lists only what doesn't add up.
 
-![CI](https://github.com/Davinchigh/shoptally/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Davinchigh/shoptallyV2/actions/workflows/ci.yml/badge.svg)
 
 ## What it does
 
-* **Sell:** pick items, choose MoMo or cash, optionally type the MoMo transaction ID. Prices come from the server and stock is checked and reduced in the same database transaction, so a sale can never oversell.
+* **Sell:** pick items, then send the customer a MoMo prompt, record cash, or record a MoMo payment they already sent. Prices come from the server and stock is checked and reduced in the same database transaction, so a sale can never oversell.
 * **Stock:** products with SKUs, opening stock, restocks and a "warn me at" level. Every change is written to a stock movement log.
 * **Today:** totals by payment method and what is running low, for any day.
 * **Reconcile:** upload the CSV statement. ShopTally reports what you recorded, what you received, what matched, the difference, and a plain-language list of problems.
+
+## MoMo prompts at the till
+
+The cashier types the customer's number and ShopTally asks [Paystack](https://paystack.com/docs/payments/payment-channels/#mobile-money) to send a payment prompt to their phone. The sale is written only when the money is confirmed, so a declined or ignored prompt sells nothing.
+
+* The network (MTN, Telecel, AirtelTigo) is read from the number. If Paystack asks for a code (`send_otp`), the cashier types it in.
+* The till asks the server every few seconds, and Paystack also calls a signed webhook. Whichever hears first writes the sale. A guarded `UPDATE ... WHERE status != 'paid'` decides the winner, so a payment can never become two sales.
+* If the shelf runs out while the customer is approving, the paid sale is still recorded and the owner is told to check the count.
+* Prompted sales are confirmed by Paystack and settle to the bank, so they are left out of wallet statement reconciliation.
+* A failed or timed-out call to Paystack is not treated as a decline: the prompt may still have reached the phone, so the till keeps checking.
+* Without a `PAYSTACK_SECRET_KEY`, and always for the public demo shop, a built-in simulator stands in: it approves after about six seconds, declines numbers ending in 000 and asks for a code on numbers ending in 111. The demo keeps no phone numbers.
+
+**Test mode only for now.** One Paystack key means every shop's takings land in one Paystack account. Before real shops use it, each shop needs its own payout (Paystack subaccounts or each shop's own keys). Also, a customer can still approve for up to 180 seconds after the till stops waiting; the webhook then records the sale, and the till should tell the cashier when that happens.
 
 ## How matching works
 
@@ -34,6 +49,7 @@ The statement reader finds columns by name (for example `Transaction ID`, `TXN I
 | Database | MySQL 8 (SQLite for quick local runs and unit tests) |
 | Auth | Email and password (bcrypt), JWT bearer tokens, every query scoped to the signed-in shop |
 | Infra | Docker images for API and web, Docker Compose for the full stack, nginx serving the app and proxying `/api` |
+| Monitoring | Sentry error reports for the API and the web app, off unless a DSN is set. No IP addresses, request bodies, local variables or database values are sent, and phone numbers are masked in anything that is |
 | CI | GitHub Actions: ruff lint and format check, pytest against a real MySQL service, TypeScript check, Vitest, production build, Docker builds and a full stack smoke test |
 
 ```
@@ -67,13 +83,13 @@ npm run dev                   # http://localhost:5173, proxies /api to port 8000
 
 Demo login: `demo@shoptally.app` / `demo-pass-123`. Its sales line up with the sample statement, so **Reconcile → Use the sample statement** shows every kind of flag.
 
-Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `MATCH_WINDOW_MINUTES` and `ENVIRONMENT`. With `ENVIRONMENT=production` the API refuses to start until `JWT_SECRET` is a real random value.
+Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `MATCH_WINDOW_MINUTES`, `ENVIRONMENT`, `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET` and `SENTRY_DSN` (see `backend/.env.example`). The web app reads `VITE_SENTRY_DSN` at build time. With `ENVIRONMENT=production` the API refuses to start until `JWT_SECRET` is a real random value.
 
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 45 tests: statement parsing, matching rules, API flows, shop isolation, abuse limits
-cd frontend && npm test      # money formatting and parsing
+cd backend && pytest -q      # 76 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
+cd frontend && npm test      # money formatting and parsing, MoMo numbers
 ```
 
 ## API
@@ -89,12 +105,18 @@ cd frontend && npm test      # money formatting and parsing
 | GET, POST | `/api/sales` | List or record sales |
 | GET | `/api/reports/daily?day=YYYY-MM-DD` | Totals and low stock for a day |
 | POST | `/api/reconciliation` | Upload a CSV statement, get matches and flags |
+| POST | `/api/payments/momo` | Send a MoMo prompt for a basket |
+| GET | `/api/payments/{reference}` | Prompt status; writes the sale once paid |
+| POST | `/api/payments/{reference}/otp` | Send the code Telecel asked for |
+| POST | `/api/payments/{reference}/cancel` | Stop waiting at the till |
+| POST | `/api/payments/paystack/webhook` | Paystack's signed `charge.success` events |
 | GET | `/api/health` | Liveness and database check |
 
 ## What I'd add next
 
 * Alembic migrations instead of creating tables on start.
 * Reading statements straight from a MoMo provider's API instead of CSV uploads.
+* Per-shop payouts for MoMo prompts (Paystack subaccounts), so prompts can go live.
 * Letting the owner resolve a flag (for example "personal transfer, not a sale") and keeping that history.
 * Multiple staff accounts per shop with roles.
 

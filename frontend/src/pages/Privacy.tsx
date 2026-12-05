@@ -17,6 +17,12 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
           <li><b>Your shop:</b> the products, prices and stock levels you enter, and each sale: items, amount, cash or MoMo, the time, and the MoMo transaction ID or customer phone number if you type one in.</li>
         </ul>
 
+        <h2>MoMo prompts</h2>
+        <p>When a cashier sends a MoMo prompt, ShopTally passes the customer's phone number, its network, the amount and the shop's email address to Paystack, the payment company that asks the network to charge it. Paystack handles the payment under its own privacy policy. ShopTally keeps the number with the sale so the shop can match it later. The demo shop never contacts Paystack: its prompts are simulated, no money moves and no phone number is kept.</p>
+
+        <h2>Error reports</h2>
+        <p>If something in ShopTally crashes, a short technical report goes to Sentry, the service we use to find and fix bugs. It says what broke, where in the code, which page or API address was involved, and the browser or system type. Sentry may also note the rough country and city the report came from. It does not store your IP address. It leaves out what you typed, request contents and your sign-in details, and any phone number in it is blanked out before it is sent.</p>
+
         <h2>What is not stored</h2>
         <ul>
           <li><b>MoMo statements:</b> a statement you upload is read once to match payments and then thrown away. Nothing from it is saved.</li>
@@ -28,6 +34,9 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
 
         <h2>The demo shop</h2>
         <p>The demo shop is shared and its products and sales are made up. Please don't type real customer names, phone numbers or payment details into it.</p>
+
+        <h2>Product pictures</h2>
+        <p>The demo shop's product pictures were drawn for ShopTally. They show no real logos or packaging. Brand names are used only to name the made-up products, and their owners don't endorse this demo.</p>
 
         <h2>Your rights</h2>
         <p>Under Ghana's Data Protection Act, 2012 (Act 843) you can ask what is held about you, ask for it to be corrected, or ask for your shop and everything in it to be deleted. Contact the developer through the details on <a href="https://benedict-frimpong-boateng.vercel.app">benedict-frimpong-boateng.vercel.app</a>. You can also complain to Ghana's Data Protection Commission at <a href="https://dataprotection.org.gh">dataprotection.org.gh</a>.</p>

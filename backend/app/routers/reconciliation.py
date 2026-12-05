@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import PaymentMethod, Sale, Shop
+from ..models import Payment, PaymentMethod, Sale, Shop
 from ..schemas import ExceptionOut, MatchOut, ReconciliationOut
 from ..security import current_shop
 from ..services.reconcile import MomoSale, reconcile
@@ -54,6 +54,8 @@ async def reconcile_statement(
             select(Sale).where(
                 Sale.shop_id == shop.id,
                 Sale.payment_method == PaymentMethod.momo,
+                # Prompted payments are already confirmed by Paystack and settle to the bank, not the wallet.
+                Sale.id.not_in(select(Payment.sale_id).where(Payment.sale_id.is_not(None))),
                 Sale.created_at >= start - pad,
                 Sale.created_at <= end + pad,
             )

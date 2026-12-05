@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -89,3 +89,33 @@ class StockMovement(Base):
     change: Mapped[int] = mapped_column(Integer)  # positive in, negative out
     note: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PaymentStatus(StrEnum):
+    pending = "pending"  # prompt sent, waiting for the customer
+    otp = "otp"  # Telecel: the customer must read us a code
+    paid = "paid"
+    failed = "failed"
+    cancelled = "cancelled"
+
+
+class Payment(Base):
+    """A MoMo prompt sent from the till. The sale is written only once the money is confirmed."""
+
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), index=True)
+    reference: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    provider: Mapped[str] = mapped_column(String(20))  # "paystack" or "simulator"
+    network: Mapped[str] = mapped_column(String(10))  # mtn, vod (Telecel), atl (AirtelTigo)
+    phone: Mapped[str] = mapped_column(String(20))
+    amount_pesewas: Mapped[int] = mapped_column(Integer)
+    status: Mapped[PaymentStatus] = mapped_column(
+        SAEnum(PaymentStatus, native_enum=False, length=12), default=PaymentStatus.pending
+    )
+    message: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    basket: Mapped[str] = mapped_column(Text)  # JSON list of [product_id, quantity]
+    sale_id: Mapped[int | None] = mapped_column(ForeignKey("sales.id"), nullable=True, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

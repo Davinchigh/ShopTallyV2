@@ -13,7 +13,8 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str):
-    kwargs = {"pool_pre_ping": True}
+    # hide_parameters: keep values such as customers' phone numbers out of database error messages.
+    kwargs = {"pool_pre_ping": True, "hide_parameters": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
     elif os.environ.get("VERCEL"):

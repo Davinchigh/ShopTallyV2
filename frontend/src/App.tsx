@@ -3,10 +3,10 @@ import { api, token } from "./api";
 import Login from "./pages/Login";
 import Privacy from "./pages/Privacy";
 import Reconcile from "./pages/Reconcile";
-import Sell from "./pages/Sell";
+import Sell, { dropHeldSale } from "./pages/Sell";
 import Stock from "./pages/Stock";
 import Today from "./pages/Today";
-import { Icon, Logo, useGlassThumb, useIntroOnce, useToast } from "./ui";
+import { Icon, Logo, TallyMark, useIntroOnce, useToast } from "./ui";
 
 // The demo shop's sales and the sample MoMo statement are both from this day.
 const DEMO_DAY = "2026-11-05";
@@ -30,7 +30,6 @@ export default function App() {
   const intro = useIntroOnce();
   const order = Object.keys(LABELS) as Tab[];
   const activeTab = order.indexOf(route as Tab);
-  const tabsRef = useGlassThumb(Math.max(0, activeTab));
   const prevTab = useRef(activeTab);
   const dir = activeTab >= prevTab.current ? 1 : -1;
   useEffect(() => { prevTab.current = activeTab; }, [activeTab]);
@@ -55,37 +54,38 @@ export default function App() {
   const tab: Tab = route as Tab;
   const go = (t: Tab) => { window.location.hash = t; };
   const changed = () => setVersion((v) => v + 1);
+  const signOut = () => { token.clear(); dropHeldSale(); setAuthed(false); window.location.hash = ""; };
 
   return (
-    <div className={`app${tab === "today" ? " has-cta" : ""}`}>
-      <a className="skip" href="#main">Skip to content</a>
-      <header className="masthead">
-        <span className="logo-wrap"><Logo intro={intro} /></span>
-        {isDemo && <span className="chip-demo" title="Made-up products and sales for trying the app">Demo shop</span>}
-        <button className="icon-btn" aria-label={shopName ? `Sign out of ${shopName}` : "Sign out"}
-          onClick={() => { token.clear(); setAuthed(false); window.location.hash = ""; }}>
-          <Icon name="out" />
-        </button>
-      </header>
-
-      <main id="main" key={tab} className="view" style={{ ["--dir" as string]: dir }}>
-        {tab === "today" && <Today key={`${version}-${isDemo}`} shopName={shopName} initialDay={isDemo ? DEMO_DAY : undefined} onSell={() => go("sell")} />}
-        {tab === "sell" && <Sell key={version} onSold={(msg) => { changed(); toast(msg); }} />}
-        {tab === "stock" && <Stock key={version} onChanged={(msg) => { changed(); toast(msg); }} />}
-        {tab === "reconcile" && <Reconcile />}
-      </main>
-
-      <p className="foot"><a href="#privacy">How ShopTally uses your data</a></p>
-
-      <nav className="tabbar" aria-label="Main" ref={tabsRef}>
-        <span className="thumb" aria-hidden="true" />
-        {(Object.keys(LABELS) as Tab[]).map((t) => (
-          <button key={t} className="tab" aria-current={tab === t ? "page" : undefined} onClick={() => go(t)}>
-            <span className="pill"><Icon name={t} /></span>
-            {LABELS[t]}
-          </button>
+    <div className={`shop${tab === "sell" ? " selling" : ""}`}>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
+      <nav className="rail" aria-label="Main">
+        <TallyMark still />
+        {order.map((t) => (
+          <button key={t} aria-current={tab === t ? "page" : undefined} onClick={() => go(t)}><Icon name={t} />{LABELS[t]}</button>
         ))}
+        <button className="leave" onClick={signOut} title={shopName ? `Sign out of ${shopName}` : undefined}><Icon name="out" />Sign out</button>
       </nav>
+
+      {tab === "sell" ? (
+        <main id="main" tabIndex={-1} className="sell"><Sell shopName={shopName} isDemo={isDemo} onSold={changed} /></main>
+      ) : (
+        <main id="main" tabIndex={-1} className="page">
+          <div className={`app${tab === "today" ? " has-cta" : ""}`}>
+            <header className="masthead">
+              <span className="logo-wrap"><Logo intro={intro} /></span>
+              {isDemo && <span className="chip-demo" title="Made-up products and sales for trying the app">Demo shop</span>}
+              <button className="icon-btn" aria-label={shopName ? `Sign out of ${shopName}` : "Sign out"} onClick={signOut}><Icon name="out" /></button>
+            </header>
+            <div key={tab} className="view" style={{ ["--dir" as string]: dir }}>
+              {tab === "today" && <Today key={`${version}-${isDemo}`} shopName={shopName} initialDay={isDemo ? DEMO_DAY : undefined} onSell={() => go("sell")} />}
+              {tab === "stock" && <Stock key={version} onChanged={(msg) => { changed(); toast(msg); }} />}
+              {tab === "reconcile" && <Reconcile />}
+            </div>
+            <p className="foot"><a href="#privacy">How ShopTally uses your data</a></p>
+          </div>
+        </main>
+      )}
       {toastNode}
     </div>
   );

@@ -1,0 +1,145 @@
+/* ShopTally: a calm, light workspace in the manner of Shopify POS.
+   White cards on a soft ground. Kontomire green marks only what is chosen and the one main action.
+   This file holds the frame and the Sell screen. Screens not redesigned yet still use styles.css. */
+
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400 700; font-display: swap; src: url("./fonts/schibsted-grotesk-latin.woff2") format("woff2"); }
+
+:root {
+  --kontomire: #34430f;         /* white text 10.7:1 */
+  --kontomire-press: #28340a;
+  --kontomire-soft: #ecefdf;    /* chosen backgrounds; kontomire text on it 9.4:1 */
+  --kontomire-line: #b9c38f;
+  --leaf: #e4f29b;              /* used once: the change to hand back */
+  --leaf-ink: #222c08;
+  --floor: #f1f2ed;             /* the ground the cards sit on */
+  --card: #ffffff;
+  --mist: #f5f6f1;              /* behind product photos */
+  --edge: #e2e3dc;              /* hairlines */
+  --field: #d3d5cb;             /* input and button outlines, 3:1 isn't needed for decoration */
+  --soft-ink: #5c6052;          /* 6.3:1 on white, 5.6:1 on floor */
+  --lift: 0 0 0 1px rgb(30 34 20 / 0.07), 0 1px 2px rgb(30 34 20 / 0.07);
+  --low: #b3122b;
+}
+
+/* ---------- Frame ---------- */
+.shop { display: grid; grid-template-columns: 84px minmax(0, 1fr); min-height: 100dvh; background: var(--floor); }
+.rail { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 0 16px; border-right: 1px solid var(--edge); background: var(--card); }
+.rail .tally { width: 44px; height: 44px; margin-bottom: 18px; border-radius: 12px; background: var(--kontomire); color: #fff; }
+.rail .tally svg { width: 26px; height: 26px; }
+.rail button { width: 68px; min-height: 58px; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--soft-ink); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+.rail button[aria-current] { background: var(--kontomire-soft); color: var(--kontomire); font-weight: 600; }
+.rail .leave { margin-top: auto; }
+@media (hover: hover) { .rail button:not([aria-current]):hover { background: var(--mist); color: var(--ink); } }
+
+/* ---------- Sell: goods ---------- */
+.shop.selling { height: 100dvh; min-height: 0; overflow: hidden; }
+.sell { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 392px; min-width: 0; min-height: 0; }
+.goods { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 20px 24px 0; }
+.find { position: relative; display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--field); color: var(--soft-ink); transition: box-shadow 140ms var(--ease); }
+.find:focus-within { box-shadow: inset 0 0 0 2px var(--kontomire); }
+.find input { flex: 1; min-height: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 400; }
+.find input:focus-visible { box-shadow: none; }
+.find input::placeholder { color: #6b6f62; }
+.find kbd { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--field); font: 500 13px/1 var(--font-ui); color: var(--soft-ink); }
+.find:focus-within kbd { visibility: hidden; }
+.cats { display: flex; flex: none; gap: 8px; margin-top: 14px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.cats button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); box-shadow: var(--lift); color: var(--ink); font-size: 14.5px; font-weight: 500; cursor: pointer; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+.cats button[aria-pressed="true"] { background: var(--kontomire); box-shadow: none; color: #fff; }
+@media (hover: hover) { .cats button:not([aria-pressed="true"]):hover { background: var(--mist); } }
+.tiles { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); align-content: start; gap: 12px; padding: 16px 2px 40px; scrollbar-width: thin; scrollbar-color: #cfd1c6 transparent; }
+.tile { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 6px 6px 12px; border: 0; border-radius: 14px; background: var(--card); box-shadow: var(--lift); color: var(--ink); text-align: left; cursor: pointer; transition: box-shadow 160ms var(--ease); }
+.tile:focus-visible { outline: 2px solid var(--kontomire); outline-offset: 2px; }
+.tile .pic { display: grid; place-items: center; height: 144px; padding: 12px; border-radius: 10px; background: var(--mist); overflow: hidden; }
+.tile img { max-width: 100%; max-height: 120px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(30 34 20 / 0.18)); transition: transform 220ms var(--ease); }
+.tile .plain { align-self: stretch; width: 100%; display: flex; align-items: flex-end; color: var(--kontomire); font-size: 22px; line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; overflow-wrap: anywhere; text-wrap: balance; transition: transform 220ms var(--ease); }
+.tile:active .pic > * { transform: scale(0.95); }
+@media (hover: hover) { .tile:hover { box-shadow: 0 0 0 1px rgb(30 34 20 / 0.1), 0 6px 16px -6px rgb(30 34 20 / 0.18); } .tile:hover .pic > * { transform: translateY(-3px); } .tile:hover:active .pic > * { transform: scale(0.95); } }
+.tile .n { margin: 10px 6px 0; font-size: 15px; font-weight: 500; line-height: 1.25; }
+.tile .pic:has(.plain) ~ .m { margin-top: 10px; }
+.tile .m { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 6px 0; color: var(--soft-ink); font-size: 13.5px; }
+.tile .m b { color: var(--ink); font-size: 15px; font-weight: 600; }
+.tile .m .low { color: var(--low); font-weight: 600; }
+.tile .q { position: absolute; z-index: 1; top: 12px; right: 12px; min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 14px; background: var(--kontomire); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 2px var(--card); animation: q-in 220ms var(--ease); }
+@keyframes q-in { from { transform: scale(0.7); } }
+.tile.out { cursor: not-allowed; } .tile.out .pic > * { opacity: 0.35; transform: none; }
+.tile.ghost { min-height: 196px; } .tile.ghost .pic { animation: breathe 1.4s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: 0.5; } }
+.blank { grid-column: 1 / -1; display: grid; justify-items: start; gap: 8px; padding: 32px; border-radius: 14px; background: var(--card); box-shadow: var(--lift); } .blank strong { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; } .blank .btn { margin-top: 8px; }
+.tiles .small { grid-column: 1 / -1; color: var(--soft-ink); font-size: 14px; } .tiles .small a { color: inherit; text-underline-offset: 3px; display: inline-block; padding: 12px 0; }
+
+/* ---------- Sell: the sale, a white panel like a POS cart ---------- */
+.money { display: flex; flex-direction: column; min-height: 0; padding: 20px 22px 22px; border-left: 1px solid var(--edge); background: var(--card); color: var(--ink); }
+.money-top h2:focus-visible { outline: none; }
+.money-top { display: flex; flex: none; align-items: center; gap: 16px; min-height: 44px; padding-bottom: 8px; border-bottom: 1px solid var(--edge); } .money-top h2 { flex: 1; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+.money-top button, .add-ref { min-height: 44px; padding: 0; border: 0; background: none; color: var(--kontomire); cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 140ms; }
+.add-ref { color: var(--soft-ink); font-weight: 500; text-decoration-color: var(--field); text-align: left; }
+@media (hover: hover) { .money-top button:hover, .add-ref:hover { text-decoration-color: currentColor; } }
+.start { flex: 1; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 24px; color: var(--soft-ink); text-align: center; text-wrap: balance; }
+.lines { flex: 1; min-height: 0; margin: 0 -6px; padding: 0 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
+.lines li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--edge); animation: line-in 240ms var(--ease); }
+@keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
+.thumbnail { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--edge); color: var(--kontomire); font-size: 20px; font-weight: 600; } .thumbnail img { max-width: 36px; max-height: 38px; object-fit: contain; }
+.what { font-size: 15px; font-weight: 500; line-height: 1.25; } .what small { display: block; margin-top: 2px; color: var(--soft-ink); font-size: 14px; }
+.step { display: flex; align-items: center; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--field); } .step button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink); cursor: pointer; } .step button[aria-disabled="true"] { opacity: 0.35; } .step output { min-width: 22px; text-align: center; font-weight: 600; }
+@media (hover: hover) { .step button:not([aria-disabled="true"]):hover { background: var(--mist); } }
+.pay-area { flex: none; display: grid; gap: 10px; padding-top: 14px; }
+.notice:empty { display: none; } .notice { color: var(--kontomire); font-weight: 500; } .problem { color: var(--low); font-weight: 500; }
+.money .seg { background: var(--floor); border-radius: 12px; } .money .seg button { min-height: 42px; border-radius: 9px; font-weight: 600; } .money .seg button[aria-pressed="true"] { color: var(--ink); } .money .seg .thumb { border-radius: 9px; background: var(--card); box-shadow: 0 0 0 1px rgb(30 34 20 / 0.08), 0 1px 3px rgb(30 34 20 / 0.12); }
+.ref { color: var(--soft-ink); font-size: 14px; font-weight: 500; } .ref input { margin-top: 4px; border-color: var(--field); background: var(--card); } .ref input:focus-visible { border-color: var(--kontomire); box-shadow: inset 0 0 0 1px var(--kontomire); }
+.notes-given { display: flex; gap: 8px; } .notes-given button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1px var(--field); color: var(--ink); cursor: pointer; font-weight: 500; } .notes-given button[aria-pressed="true"] { background: var(--kontomire-soft); box-shadow: inset 0 0 0 2px var(--kontomire); color: var(--kontomire); font-weight: 600; }
+.change { margin-top: 8px; color: var(--soft-ink); font-size: 14.5px; }
+.sum { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 2px; padding-top: 12px; border-top: 1px solid var(--edge); } .sum span { color: var(--soft-ink); font-size: 14.5px; } .sum strong { font-size: 26px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+.charge { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--kontomire); color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(30 34 20 / 0.25); transition: transform 140ms var(--ease), background-color 140ms; } .charge > span:only-child { flex: 1; text-align: center; } .charge > span + span { }
+.charge:active { transform: scale(0.985); background: var(--kontomire-press); } .charge:disabled { background: var(--floor); color: #6b6f62; box-shadow: none; cursor: default; transform: none; }
+@media (hover: hover) { .charge:not(:disabled):hover { background: #3d4f13; } }
+
+/* Saved: the tally mark is drawn, one stroke at a time, because a receipt was just counted. */
+.saved { flex: 1; display: flex; flex-direction: column; min-height: 0; } .saved > div { flex: 1; display: grid; align-content: center; justify-items: start; gap: 4px; } .saved p { color: var(--soft-ink); } .saved .give { margin-top: 12px; padding: 10px 16px; border-radius: 12px; background: var(--leaf); color: var(--leaf-ink); font-size: 18px; font-weight: 700; }
+.sum-done { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; }
+.drawn { width: 72px; height: 72px; margin: 0 0 16px -6px; overflow: visible; color: var(--kontomire); } .drawn line { stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 34; stroke-dashoffset: 34; animation: draw 190ms var(--ease) forwards; animation-delay: calc(var(--n) * 90ms + 60ms); } .drawn line:last-child { animation-duration: 260ms; } @keyframes draw { to { stroke-dashoffset: 0; } }
+.share { display: grid; place-items: center; min-height: 50px; margin-bottom: 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--field); color: var(--ink); font-weight: 600; text-decoration: none; } @media (hover: hover) { .share:hover { background: var(--mist); } }
+
+/* ---------- Screens still to be redesigned: kept in a tidy column ---------- */
+.page { min-width: 0; background: var(--floor); } .page .app { min-height: 100dvh; box-shadow: none; padding-bottom: 60px; } .page .app.has-cta { padding-bottom: 130px; }
+@media (min-width: 761px) { .page .cta { left: calc(50% + 42px); bottom: 24px; } .page .masthead .icon-btn { display: none; } .toast { bottom: 100px; } }
+
+@media (max-width: 1080px) and (min-width: 761px) { .shop { grid-template-columns: 76px minmax(0, 1fr); } .rail button { width: 64px; } .sell { grid-template-columns: minmax(0, 1fr) 336px; } .goods { padding: 16px 16px 0; } .money { padding: 16px 18px 18px; } .tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; } .tile .pic { height: 120px; } .tile img { max-height: 100px; } .charge > span + span { display: none; } .charge > span:first-child { flex: 1; text-align: center; } }
+@media (max-height: 700px) and (min-width: 761px) { .money { padding-block: 12px; } .charge { min-height: 50px; } .lines li { padding: 8px 0; } }
+
+/* ---------- Phone: the sale waits in a bar and opens as a sheet ---------- */
+@media (max-width: 760px) {
+  .shop, .shop.selling { display: block; } .shop.selling { height: 100dvh; }
+  .rail { position: fixed; z-index: 30; inset: auto 0 0; height: auto; flex-direction: row; justify-content: space-around; gap: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--edge); } .rail .tally, .rail .leave { display: none; } .rail button { min-height: 52px; } .rail button[aria-current] { background: none; } .rail button[aria-current] svg { color: var(--kontomire); }
+  .sell { display: block; height: 100%; } .goods { height: 100%; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 0; } .find { height: 46px; } .cats { margin-top: 10px; gap: 6px; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0 170px; } .tile { padding: 4px 4px 9px; border-radius: 12px; } .tile .pic { height: 96px; padding: 8px; border-radius: 9px; } .tile img { max-height: 80px; } .tile .plain { font-size: 16px; } .tile .n { margin: 7px 4px 0; font-size: 13.5px; } .tile .m { display: block; margin-inline: 4px; } .tile .m b, .tile .m span { display: block; } .tile .m span { font-size: 12.5px; } .tile .q { top: 8px; right: 8px; } .tile.ghost { min-height: 150px; }
+  .tray { position: fixed; z-index: 29; inset: auto 12px calc(76px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--kontomire); color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; animation: tray-in 260ms var(--ease); box-shadow: 0 10px 24px -10px rgb(30 34 20 / 0.55); } @keyframes tray-in { from { transform: translateY(30px); opacity: 0; } }
+  .dim { position: fixed; z-index: 39; inset: 0; background: rgb(20 22 14 / 0.4); opacity: 0; pointer-events: none; transition: opacity 240ms; } .dim.on { opacity: 1; pointer-events: auto; }
+  .money { position: fixed; z-index: 40; inset: auto 0 0; max-height: 92dvh; padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgb(20 22 14 / 0.12); transform: translateY(102%); visibility: hidden; transition: transform 300ms var(--ease), visibility 300ms; } .money.open { transform: none; visibility: visible; } .lines { flex: 0 1 auto; } .saved { min-height: 400px; }
+}
+@media (max-width: 345px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile .q, .tile.ghost .pic, .lines li, .tray { animation: none; } .drawn line { animation: none; stroke-dashoffset: 0; } .tile img, .tile .plain, .money, .dim, .charge { transition: none; } .tile:hover .pic > *, .tile:active .pic > * { transform: none; }
+}
+
+/* MoMo prompt: the number to charge, then a calm waiting state until the money lands. */
+.momo-to { display: grid; gap: 4px; }
+.phone-field { position: relative; display: block; margin-top: 4px; }
+.phone-field input { width: 100%; padding-right: 104px; font-size: 17px; letter-spacing: 0.01em; }
+.net { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 3px 9px; border-radius: 999px; background: var(--kontomire-soft); color: var(--kontomire); font-size: 13px; font-weight: 600; animation: card-in 200ms var(--ease) both; }
+.waiting { display: grid; align-content: center; gap: 14px; flex: 1; padding: 8px 4px; text-align: center; }
+.waiting [role="status"] { display: grid; justify-items: center; gap: 6px; }
+.waiting h2 { margin-top: 6px; font-size: 19px; font-weight: 650; letter-spacing: -0.015em; color: var(--ink); }
+.waiting p { max-width: 30ch; color: var(--soft-ink); font-size: 15px; text-wrap: pretty; }
+.waiting .clock { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+.waiting .test-mode { margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: var(--mist); font-size: 13px; }
+.ping { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 50%; background: var(--kontomire-soft); color: var(--kontomire); }
+.ping .icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ping::before, .ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--kontomire-line); animation: ping 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+.ping::after { animation-delay: 1.2s; }
+@keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+.waiting.over h2 { color: var(--low); }
+.one-code { display: grid; gap: 10px; text-align: left; }
+.one-code input { font-size: 20px; letter-spacing: 0.2em; text-align: center; }
+.quiet-stop { justify-self: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: none; color: var(--soft-ink); font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .quiet-stop:hover { background: var(--mist); color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .ping::before, .ping::after, .net { animation: none; } }

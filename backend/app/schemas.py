@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from .models import PaymentMethod
+from .models import PaymentMethod, PaymentStatus
 
 
 class Register(BaseModel):
@@ -144,3 +144,26 @@ class DailySummary(BaseModel):
     momo_pesewas: int
     total_pesewas: int
     low_stock: list[ProductOut]
+
+
+class MomoChargeIn(BaseModel):
+    items: list[SaleItemIn] = Field(min_length=1)
+    phone: str = Field(min_length=9, max_length=20)
+
+
+class OtpIn(BaseModel):
+    otp: str = Field(min_length=3, max_length=10, pattern=r"^\d+$")
+
+
+class PaymentOut(BaseModel):
+    reference: str
+    status: PaymentStatus
+    message: str | None
+    network: str
+    phone: str
+    amount_pesewas: int
+    test_mode: bool
+    simulated: bool = False
+    may_still_pay: bool = False
+    sale_id: int | None = None
+    sale_total_pesewas: int | None = None

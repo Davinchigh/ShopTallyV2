@@ -18,8 +18,17 @@ def record_sale(body: SaleIn, shop: Shop = Depends(current_shop), db: Session = 
     if body.payment_method == PaymentMethod.cash and body.momo_reference:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A cash sale cannot have a MoMo reference")
 
+    wanted, products = take_stock(db, shop, [(i.product_id, i.quantity) for i in body.items])
+
+    sale = write_sale(db, shop, wanted, products, body.payment_method, body.momo_reference, body.customer_phone, body.created_at)
+    db.commit()
+    return sale
+
+
+def take_stock(db: Session, shop: Shop, lines: list[tuple[int, int]], allow_short: bool = False):
+    """Locks the products in a basket and checks there is enough of each. Returns (quantity per product, products)."""
     # Lock the rows we are about to change so two tills cannot oversell the same item.
-    ids = sorted({i.product_id for i in body.items})
+    ids = sorted({pid for pid, _ in lines})
     products = {
         p.id: p for p in db.scalars(select(Product).where(Product.id.in_(ids), Product.shop_id == shop.id).with_for_update())
     }
@@ -28,36 +37,47 @@ def record_sale(body: SaleIn, shop: Shop = Depends(current_shop), db: Session = 
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Unknown product id(s): {missing}")
 
     wanted: dict[int, int] = {}
-    for item in body.items:
-        wanted[item.product_id] = wanted.get(item.product_id, 0) + item.quantity
+    for pid, qty in lines:
+        wanted[pid] = wanted.get(pid, 0) + qty
     short = [
         f"{products[pid].name} (have {products[pid].stock}, need {qty})"
         for pid, qty in wanted.items()
         if products[pid].stock < qty
     ]
-    if short:
+    if short and not allow_short:
         raise HTTPException(status.HTTP_409_CONFLICT, "Not enough stock: " + "; ".join(short))
+    return wanted, products
 
+
+def write_sale(db, shop, wanted, products, method, reference=None, phone=None, when=None, prices=None) -> Sale:
+    """Adds a sale and its stock movements to the session; the caller commits.
+
+    Stock never drops below zero: a sale already paid for is recorded even if the shelf ran out in the meantime.
+    """
     sale = Sale(
         shop_id=shop.id,
-        payment_method=body.payment_method,
-        momo_reference=body.momo_reference,
-        customer_phone=body.customer_phone,
+        payment_method=method,
+        momo_reference=reference,
+        customer_phone=phone,
         total_pesewas=0,
-        created_at=body.created_at or utcnow(),
+        created_at=when or utcnow(),
     )
     total = 0
+    taken: dict[int, int] = {}
     for pid, qty in wanted.items():
         product = products[pid]
-        product.stock -= qty
-        total += product.price_pesewas * qty
-        sale.items.append(SaleItem(product_id=pid, quantity=qty, unit_price_pesewas=product.price_pesewas))
+        price = (prices or {}).get(pid, product.price_pesewas)  # a prompted sale keeps the price the customer was charged
+        before = product.stock
+        product.stock = max(0, before - qty)
+        taken[pid] = before - product.stock  # what really left the shelf, so the stock log matches the count
+        total += price * qty
+        sale.items.append(SaleItem(product_id=pid, quantity=qty, unit_price_pesewas=price))
     sale.total_pesewas = total
     db.add(sale)
     db.flush()
     for pid, qty in wanted.items():
-        db.add(StockMovement(product_id=pid, kind=MovementKind.sale, change=-qty, note=f"sale #{sale.id}"))
-    db.commit()
+        note = f"sale #{sale.id}" if taken[pid] == qty else f"sale #{sale.id} (sold {qty}, only {taken[pid]} on the shelf)"
+        db.add(StockMovement(product_id=pid, kind=MovementKind.sale, change=-taken[pid], note=note))
     return sale
 
 

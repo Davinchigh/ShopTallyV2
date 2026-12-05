@@ -8,3 +8,4 @@ pyjwt==2.15.1
 bcrypt==4.2.1
 python-multipart==0.0.33
 psycopg[binary]==3.2.13
+sentry-sdk==3.0.2

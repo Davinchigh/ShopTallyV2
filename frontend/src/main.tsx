@@ -1,13 +1,11 @@
+import { rootErrorHandlers } from "./instrument";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import "@fontsource/onest/400.css";
-import "@fontsource/onest/500.css";
-import "@fontsource/onest/600.css";
-import "@fontsource/onest/700.css";
 import "./styles.css";
+import "./two-sides.css";
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!, rootErrorHandlers).render(
   <StrictMode>
     <App />
   </StrictMode>,

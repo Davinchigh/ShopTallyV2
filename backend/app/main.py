@@ -4,9 +4,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
+from . import monitoring
 from .config import get_settings
 from .db import Base, engine
-from .routers import auth, products, reconciliation, sales
+from .routers import auth, payments, products, reconciliation, sales
 
 
 @asynccontextmanager
@@ -22,6 +23,7 @@ app = FastAPI(
     description="Stock, sales and mobile money reconciliation for small shops.",
     lifespan=lifespan,
 )
+monitoring.setup(app, get_settings())
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
@@ -34,6 +36,7 @@ app.include_router(auth.router)
 app.include_router(products.router)
 app.include_router(sales.router)
 app.include_router(reconciliation.router)
+app.include_router(payments.router)
 
 
 @app.get("/api/health", tags=["health"])

@@ -18,6 +18,22 @@ PRODUCTS = [
     ("Rice 5kg bag", "RICE-5", 12000, 8, 3),
     ("Sunflower oil 1L", "OIL-1L", 3800, 4, 5),
     ("Bread, sliced", "BREAD", 1500, 30, 10),
+    ("Indomie onion chicken", "INDOMIE", 700, 63, 20),
+    ("Geisha mackerel", "GEISHA", 3200, 18, 6),
+    ("Cerelac maize", "CERELAC", 6200, 4, 5),
+    ("Blue Band low fat", "BLUEBAND", 3400, 15, 5),
+    ("Nido sachet", "NIDO-23", 450, 72, 24),
+    ("Bel-Aqua water", "BELAQUA", 500, 96, 24),
+    ("Heinz baked beans", "HEINZ", 1800, 11, 6),
+    ("Golden Tree Royale cocoa", "COCOA", 5800, 9, 4),
+    ("StarKist tuna chunks", "STARKIST", 2700, 22, 8),
+    ("NutriSnax oats digestive", "DIGESTIVE", 1400, 33, 10),
+    ("Alvaro pear", "ALVARO", 1100, 48, 12),
+    ("LoveVita tombrown", "TOMBROWN", 3900, 12, 4),
+    ("Ginny mayonnaise", "GINNY", 2600, 0, 5),
+    ("Kalyppo orange", "KALYPPO", 600, 58, 20),
+    ("Nivea body lotion", "NIVEA", 8900, 6, 3),
+    ("Pepsodent family", "PEPSODENT", 2200, 19, 6),
 ]
 
 # (time, payment method, momo reference, [(sku, qty)])

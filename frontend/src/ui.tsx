@@ -15,6 +15,7 @@ const PATHS = {
   copy: "M9 3h6M6 6h12v15l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
   out: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3",
+  phone: "M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18.5h2",
 };
 export type IconName = keyof typeof PATHS;
 
@@ -41,6 +42,15 @@ export function Logo({ intro = false }: { intro?: boolean }) {
       </span>
     </span>
   );
+}
+
+/** The tally mark by itself. It draws stroke by stroke unless `still`. */
+export function TallyMark({ still = false }: { still?: boolean }) {
+  const strokes = [5, 10.5, 16, 21.5].map((x, n) => <line key={n} x1={x} y1={5} x2={x} y2={25} style={{ ["--n" as string]: n }} />);
+  const slash = <line className="slash" x1={2} y1={21} x2={27} y2={9} style={{ ["--n" as string]: 4 }} />;
+  return still
+    ? <span className="tally" aria-hidden="true"><svg viewBox="0 0 30 30">{strokes}{slash}</svg></span>
+    : <svg className="drawn" viewBox="0 0 30 30" aria-hidden="true">{strokes}{slash}</svg>;
 }
 
 /** Play the logo intro once per browser session, not on every screen. */
