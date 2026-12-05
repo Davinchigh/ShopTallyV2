@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta, timezone
 
+from app import seed
 from tests.test_api import make_product
 
 
@@ -71,10 +72,7 @@ def _login(client, email, password):
 
 def test_wrong_passwords_never_lock_the_shared_demo_shop(client):
     # The demo password is public, so a lock only lets one visitor shut every other visitor out.
-    client.post(
-        "/api/auth/register",
-        json={"shop_name": "Demo", "email": "demo@shoptally.app", "password": "demo-pass-123"},
-    )
+    seed.run()
     for _ in range(8):
         assert _login(client, "Demo@ShopTally.app", "wrong-password").status_code == 401
     assert _login(client, "demo@shoptally.app", "demo-pass-123").status_code == 200

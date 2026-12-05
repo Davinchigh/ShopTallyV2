@@ -39,15 +39,21 @@ GIVE_UP_AFTER = timedelta(minutes=4)  # networks drop an unanswered prompt after
 # At most this many prompts per shop per window, so a stolen login can't spam strangers' phones.
 # Counted in the database, so it holds across serverless instances. The demo's simulated prompts are exempt.
 MAX_PROMPTS, PROMPT_WINDOW = 30, timedelta(minutes=10)
+# And across all shops together, because sign-up is open and each new account brings its own allowance.
+SITE_MAX_PROMPTS = 100
 
 
 def _allow_prompt(db: Session, shop: Shop) -> bool:
     if shop.email == DEMO_EMAIL:
         return True
-    recent = db.scalar(
-        select(func.count(Payment.id)).where(Payment.shop_id == shop.id, Payment.created_at >= utcnow() - PROMPT_WINDOW)
-    )
-    return (recent or 0) < MAX_PROMPTS
+    since = utcnow() - PROMPT_WINDOW
+    recent = db.scalar(select(func.count(Payment.id)).where(Payment.shop_id == shop.id, Payment.created_at >= since))
+    if (recent or 0) >= MAX_PROMPTS:
+        return False
+    if provider_for(shop).name == "simulator":
+        return True
+    everyone = db.scalar(select(func.count(Payment.id)).where(Payment.provider == "paystack", Payment.created_at >= since))
+    return (everyone or 0) < SITE_MAX_PROMPTS
 
 
 def provider_for(shop: Shop | None, name: str | None = None):

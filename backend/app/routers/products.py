@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..config import DEMO_EMAIL
 from ..db import get_db
 from ..models import MovementKind, Product, Shop, StockMovement
 from ..schemas import ProductIn, ProductOut, ProductUpdate, Restock
@@ -40,7 +41,7 @@ def create_product(body: ProductIn, shop: Shop = Depends(current_shop), db: Sess
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, f"SKU {product.sku} already exists") from None
-    if product.stock:
+    if product.stock or shop.email == DEMO_EMAIL:
         db.add(StockMovement(product_id=product.id, kind=MovementKind.restock, change=product.stock, note="opening stock"))
     db.commit()
     return to_out(product)
@@ -51,6 +52,8 @@ def update_product(product_id: int, body: ProductUpdate, shop: Shop = Depends(cu
     product = get_owned(db, shop, product_id)
     for key, value in body.model_dump(exclude_unset=True).items():
         setattr(product, key, value)
+    if shop.email == DEMO_EMAIL:  # a price or name edit counts as someone using the demo
+        db.add(StockMovement(product_id=product.id, kind=MovementKind.adjustment, change=0, note="edited"))
     db.commit()
     return to_out(product)
 

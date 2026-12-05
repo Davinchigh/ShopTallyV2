@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from ..config import DEMO_EMAIL
 from ..db import get_db
 from ..models import MovementKind, PaymentMethod, Product, Sale, SaleItem, Shop, StockMovement, utcnow
 from ..schemas import DailySummary, SaleIn, SaleOut
@@ -20,7 +21,8 @@ def record_sale(body: SaleIn, shop: Shop = Depends(current_shop), db: Session = 
 
     wanted, products = take_stock(db, shop, [(i.product_id, i.quantity) for i in body.items])
 
-    sale = write_sale(db, shop, wanted, products, body.payment_method, body.momo_reference, body.customer_phone, body.created_at)
+    phone = None if shop.email == DEMO_EMAIL else body.customer_phone  # the shared demo keeps no numbers
+    sale = write_sale(db, shop, wanted, products, body.payment_method, body.momo_reference, phone, body.created_at)
     db.commit()
     return sale
 

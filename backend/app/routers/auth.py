@@ -1,9 +1,12 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from .. import throttle
+from .. import demo, throttle
 from ..config import DEMO_EMAIL
 from ..db import get_db
 from ..models import Shop
@@ -16,7 +19,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 @router.post("/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 def register(body: Register, db: Session = Depends(get_db)) -> Token:
     email = body.email.lower()
-    if db.scalar(select(Shop).where(Shop.email == email)):
+    if email == DEMO_EMAIL or db.scalar(select(Shop).where(Shop.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists")
     shop = Shop(name=body.shop_name.strip(), email=email, password_hash=hash_password(body.password))
     db.add(shop)
@@ -40,7 +43,14 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
         throttle.record_failure(email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password")
     throttle.clear(email)
-    return Token(access_token=create_token(shop.id))
+    shop_id = shop.id
+    if email == DEMO_EMAIL:
+        try:
+            demo.restore_if_left_alone(db, shop)
+        except SQLAlchemyError:  # tidying up must never keep a visitor out
+            db.rollback()
+            logging.getLogger(__name__).exception("Could not restore the demo shop")
+    return Token(access_token=create_token(shop_id))
 
 
 @router.get("/me", response_model=ShopOut)
