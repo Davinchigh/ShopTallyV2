@@ -26,7 +26,8 @@ The cashier types the customer's number and ShopTally asks [Paystack](https://pa
 * If the shelf runs out while the customer is approving, the paid sale is still recorded and the owner is told to check the count.
 * Prompted sales are confirmed by Paystack and settle to the bank, so they are left out of wallet statement reconciliation.
 * A failed or timed-out call to Paystack is not treated as a decline: the prompt may still have reached the phone, so the till keeps checking.
-* Without a `PAYSTACK_SECRET_KEY`, and always for the public demo shop, a built-in simulator stands in: it approves after about six seconds, declines numbers ending in 000 and asks for a code on numbers ending in 111. The demo keeps no phone numbers.
+* Without a `PAYSTACK_SECRET_KEY`, and always for the public demo shop, a built-in simulator stands in: it approves after about six seconds, declines numbers ending in 000 and asks for a code on numbers ending in 111. The demo keeps no full phone numbers: a simulated prompt stores only a masked one, such as 024 xxx 0234. It is shared, so when someone walks in after it has been left alone for 30 minutes, any changes are cleared back to the sample day.
+* Prompts are limited per shop (30 in 10 minutes) and, for Paystack, across all shops (100 in 10 minutes).
 
 **Test mode only for now.** One Paystack key means every shop's takings land in one Paystack account. Before real shops use it, each shop needs its own payout (Paystack subaccounts or each shop's own keys). Also, a customer can still approve for up to 180 seconds after the till stops waiting; the webhook then records the sale, and the till should tell the cashier when that happens.
 
@@ -48,14 +49,16 @@ The statement reader finds columns by name (for example `Transaction ID`, `TXN I
 | --- | --- |
 | Web app | React 19, TypeScript, Vite, plain CSS with design tokens |
 | API | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2 |
-| Database | MySQL 8 (SQLite for quick local runs and unit tests) |
+| Database | Postgres (Neon) on the live demo; MySQL 8 in Docker Compose and CI; SQLite for quick local runs and unit tests |
+| Hosting | Vercel: one project serves the API and the built web app |
 | Auth | Email and password (bcrypt), JWT bearer tokens, every query scoped to the signed-in shop |
 | Infra | Docker images for API and web, Docker Compose for the full stack, nginx serving the app and proxying `/api` |
 | Monitoring | Sentry error reports for the API and the web app, off unless a DSN is set. No IP addresses, request bodies, local variables or database values are sent, and phone numbers are masked in anything that is |
 | CI | GitHub Actions: ruff lint and format check, pytest against a real MySQL service, TypeScript check, Vitest, production build, Docker builds and a full stack smoke test |
 
 ```
-browser ──> nginx (web container) ──/api──> FastAPI (api container) ──> MySQL (db container)
+Live:    browser ──> Vercel (built web app + FastAPI under /api) ──> Postgres (Neon)
+Docker:  browser ──> nginx (web container) ──/api──> FastAPI (api container) ──> MySQL (db container)
 ```
 
 ## Run it
@@ -90,7 +93,7 @@ Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_OR
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 84 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
+cd backend && pytest -q      # 94 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
 cd frontend && npm test      # money formatting and parsing, MoMo numbers
 ```
 

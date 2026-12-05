@@ -7,7 +7,7 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 const clock = (iso: string) => new Date(iso.endsWith("Z") ? iso : iso + "Z").toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 type Filter = "all" | "momo" | "cash";
 
-export default function Today({ shopName, initialDay, onSell }: { shopName: string; initialDay?: string; onSell: () => void }) {
+export default function Today({ shopName, initialDay, sampleDay, onSell }: { shopName: string; initialDay?: string; sampleDay?: string; onSell: () => void }) {
   const [day, setDay] = useState(initialDay ?? todayIso());
   const [data, setData] = useState<Daily | null>(null);
   const [sales, setSales] = useState<Sale[] | null>(null);
@@ -45,6 +45,7 @@ export default function Today({ shopName, initialDay, onSell }: { shopName: stri
               <span>MoMo <b>{amount(data.momo_pesewas)}</b></span>
               <span>Cash <b>{amount(data.cash_pesewas)}</b></span>
             </div>
+            {sampleDay && day !== sampleDay && <button className="sample-day" onClick={() => setDay(sampleDay)}>See the sample day, 5 November</button>}
           </>
         ) : (
           <h1 className="big"><span className="num" aria-busy="true">{error ? "?" : "…"}</span><span>{shopName}</span></h1>

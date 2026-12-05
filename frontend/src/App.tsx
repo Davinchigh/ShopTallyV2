@@ -10,6 +10,8 @@ import { Icon, Logo, TallyMark, useIntroOnce, useToast } from "./ui";
 
 // The demo shop's sales and the sample MoMo statement are both from this day.
 const DEMO_DAY = "2026-11-05";
+// Set once a visitor rings up a sale in the demo, so Today then shows their sale instead of the sample day.
+const SOLD_KEY = "shoptally-demo-sold";
 
 type Tab = "today" | "sell" | "stock" | "reconcile";
 const LABELS: Record<Tab, string> = { today: "Today", sell: "Sell", stock: "Stock", reconcile: "Reconcile" };
@@ -24,6 +26,7 @@ export default function App() {
   const [authed, setAuthed] = useState(Boolean(token.get()));
   const [shopName, setShopName] = useState("");
   const [isDemo, setIsDemo] = useState(false);
+  const [soldHere, setSoldHere] = useState(() => sessionStorage.getItem(SOLD_KEY) === "1");
   const [route, setRoute] = useState<Route>(routeFromHash);
   const [version, setVersion] = useState(0); // bump to refresh screens after a sale or restock
   const [toastNode, toast] = useToast();
@@ -47,9 +50,15 @@ export default function App() {
       .catch(() => setAuthed(Boolean(token.get())));
   }, [authed]);
 
+  function markSold(sold: boolean) {
+    if (sold) sessionStorage.setItem(SOLD_KEY, "1");
+    else sessionStorage.removeItem(SOLD_KEY);
+    setSoldHere(sold);
+  }
+
   const back = () => { window.location.hash = authed ? "today" : ""; };
   if (route === "privacy") return <Privacy onBack={back} />;
-  if (!authed) return <Login onDone={() => { setAuthed(true); window.location.hash = "today"; }} />;
+  if (!authed) return <Login onDone={() => { markSold(false); setAuthed(true); window.location.hash = "today"; }} />;
 
   const tab: Tab = route as Tab;
   const go = (t: Tab) => { window.location.hash = t; };
@@ -68,7 +77,7 @@ export default function App() {
       </nav>
 
       {tab === "sell" ? (
-        <main id="main" tabIndex={-1} className="sell"><Sell shopName={shopName} isDemo={isDemo} onSold={changed} /></main>
+        <main id="main" tabIndex={-1} className="sell"><Sell shopName={shopName} isDemo={isDemo} onSold={() => { changed(); if (isDemo) markSold(true); }} /></main>
       ) : (
         <main id="main" tabIndex={-1} className="page">
           <div className={`app${tab === "today" ? " has-cta" : ""}`}>
@@ -78,7 +87,7 @@ export default function App() {
               <button className="icon-btn" aria-label={shopName ? `Sign out of ${shopName}` : "Sign out"} onClick={signOut}><Icon name="out" /></button>
             </header>
             <div key={tab} className="view" style={{ ["--dir" as string]: dir }}>
-              {tab === "today" && <Today key={`${version}-${isDemo}`} shopName={shopName} initialDay={isDemo ? DEMO_DAY : undefined} onSell={() => go("sell")} />}
+              {tab === "today" && <Today key={`${version}-${isDemo}-${soldHere}`} shopName={shopName} initialDay={isDemo && !soldHere ? DEMO_DAY : undefined} sampleDay={isDemo ? DEMO_DAY : undefined} onSell={() => go("sell")} />}
               {tab === "stock" && <Stock key={version} onChanged={(msg) => { changed(); toast(msg); }} />}
               {tab === "reconcile" && <Reconcile />}
             </div>

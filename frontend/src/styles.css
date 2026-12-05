@@ -79,6 +79,7 @@ button { font: inherit; color: inherit; }
 .day-pick { display: inline-flex; align-items: center; gap: var(--s2); position: relative; font-weight: 600; min-height: 44px; }
 .day-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
 .day-pick .change { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; color: var(--hero-muted); }
+.hero .sample-day { display: block; min-height: 44px; margin-top: var(--s2); padding: 0; border: 0; background: none; font: 600 14px/1.4 inherit; font-family: inherit; color: var(--hero-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .section { padding: var(--s6) var(--s4) 0; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }

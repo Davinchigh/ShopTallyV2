@@ -6,7 +6,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
       <section className="hero">
         <Logo />
         <h1>How ShopTally uses your data</h1>
-        <p>Last updated 9 November 2026</p>
+        <p>Last updated 5 December 2026</p>
       </section>
       <article className="prose">
         <p>ShopTally is a portfolio project built by Benedict Frimpong Boateng. It helps a small shop record sales, track stock and check MoMo payments. This page says what it keeps and why.</p>
@@ -18,7 +18,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
         </ul>
 
         <h2>MoMo prompts</h2>
-        <p>When a cashier sends a MoMo prompt, ShopTally passes the customer's phone number, its network, the amount and the shop's email address to Paystack, the payment company that asks the network to charge it. Paystack handles the payment under its own privacy policy. ShopTally keeps the number with the sale so the shop can match it later. The demo shop never contacts Paystack: its prompts are simulated, no money moves and no phone number is kept.</p>
+        <p>When a cashier sends a MoMo prompt, ShopTally passes the customer's phone number, its network, the amount and the shop's email address to Paystack, the payment company that asks the network to charge it. Paystack handles the payment under its own privacy policy. ShopTally keeps the number with the sale so the shop can match it later. The demo shop never contacts Paystack: its prompts are simulated, no money moves and only a masked form of the number is kept (such as 024 xxx 0234).</p>
 
         <h2>Error reports</h2>
         <p>If something in ShopTally crashes, a short technical report goes to Sentry, the service we use to find and fix bugs. It says what broke, where in the code, which page or API address was involved, and the browser or system type. Sentry may also note the rough country and city the report came from. It does not store your IP address. It leaves out what you typed, request contents and your sign-in details, and any phone number in it is blanked out before it is sent.</p>
@@ -33,7 +33,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
         <p>Only to run the app for you: show your sales and stock, and match payments. It is never sold or shared for marketing.</p>
 
         <h2>The demo shop</h2>
-        <p>The demo shop is shared and its products and sales are made up. Please don't type real customer names, phone numbers or payment details into it.</p>
+        <p>The demo shop is shared and its products and sales are made up. Please don't type real customer names, phone numbers or payment details into it. When someone walks in after it has been left alone for half an hour, any changes are cleared and it goes back to the sample day.</p>
 
         <h2>Product pictures</h2>
         <p>The demo shop's product pictures were drawn for ShopTally. They show no real logos or packaging. Brand names are used only to name the made-up products, and their owners don't endorse this demo.</p>
