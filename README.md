@@ -4,6 +4,8 @@ Stock, sales and mobile money for small shops: a till that sends MoMo payment pr
 
 Version 2 adds the redesigned till, MoMo prompts through Paystack (test mode), and error monitoring. Version 1 stays as it was at [Davinchigh/shoptally](https://github.com/Davinchigh/shoptally).
 
+**Live demo:** [shop-tally-v2.vercel.app](https://shop-tally-v2.vercel.app) (sign in with the demo button; MoMo prompts there are simulated).
+
 A provisions shop in Accra can take dozens of MoMo payments a day. At closing time the owner has two lists that should agree: the sales they recorded and the money that actually landed on their MoMo wallet. Checking them by hand is slow, so short payments, forgotten sales and "I've sent it" payments that never arrived slip through. ShopTally keeps the stock and sales side, reads the MoMo statement, matches every payment to a sale, and lists only what doesn't add up.
 
 ![CI](https://github.com/Davinchigh/shoptallyV2/actions/workflows/ci.yml/badge.svg)
@@ -88,7 +90,7 @@ Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_OR
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 76 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
+cd backend && pytest -q      # 84 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
 cd frontend && npm test      # money formatting and parsing, MoMo numbers
 ```
 
