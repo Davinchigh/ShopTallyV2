@@ -2,6 +2,9 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The shared shop anyone can walk into. Its password is public (README and sign-in screen).
+DEMO_EMAIL = "demo@shoptally.app"
+
 
 class Settings(BaseSettings):
     """App settings, read from environment variables (or a .env file)."""

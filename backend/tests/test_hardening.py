@@ -63,3 +63,18 @@ def test_statement_with_too_many_rows_is_refused(client, owner):
     rows = "".join(f"T{i},2026-11-05 08:00:00,Payment Received,0244 *** 118,1.00,x\n" for i in range(5_001))
     r = client.post("/api/reconciliation", headers=owner, files={"file": ("big.csv", (header + rows).encode(), "text/csv")})
     assert r.status_code == 413
+
+
+def _login(client, email, password):
+    return client.post("/api/auth/login", data={"username": email, "password": password})
+
+
+def test_wrong_passwords_never_lock_the_shared_demo_shop(client):
+    # The demo password is public, so a lock only lets one visitor shut every other visitor out.
+    client.post(
+        "/api/auth/register",
+        json={"shop_name": "Demo", "email": "demo@shoptally.app", "password": "demo-pass-123"},
+    )
+    for _ in range(8):
+        assert _login(client, "Demo@ShopTally.app", "wrong-password").status_code == 401
+    assert _login(client, "demo@shoptally.app", "demo-pass-123").status_code == 200

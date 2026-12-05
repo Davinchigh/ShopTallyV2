@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from ..config import get_settings
+from ..config import DEMO_EMAIL, get_settings
 from ..db import get_db
 from ..models import Payment, PaymentMethod, PaymentStatus, Sale, Shop, utcnow
 from ..schemas import MomoChargeIn, OtpIn, PaymentOut
@@ -33,7 +33,6 @@ from .sales import take_stock, write_sale
 
 router = APIRouter(prefix="/api/payments", tags=["payments"])
 
-DEMO_EMAIL = "demo@shoptally.app"
 RECHECK_SECONDS = 8  # Paystack asks for at least 10 s between checks; the till polls more often, so space them out
 GIVE_UP_AFTER = timedelta(minutes=4)  # networks drop an unanswered prompt after 180 s
 

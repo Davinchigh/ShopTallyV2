@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import throttle
+from ..config import DEMO_EMAIL
 from ..db import get_db
 from ..models import Shop
 from ..schemas import Register, ShopOut, Token
@@ -26,7 +27,8 @@ def register(body: Register, db: Session = Depends(get_db)) -> Token:
 @router.post("/login", response_model=Token)
 def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)) -> Token:
     email = form.username.lower()
-    wait = throttle.seconds_locked(email)
+    # Locking the demo shop would protect nothing and let one visitor shut out everyone else.
+    wait = 0 if email == DEMO_EMAIL else throttle.seconds_locked(email)
     if wait:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
