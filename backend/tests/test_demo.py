@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from app import demo, seed
 from app.db import SessionLocal
-from app.models import Payment, Product, StockMovement
+from app.models import Payment, Product, Sale, StockMovement
 from app.routers import payments
 from app.services.momo import Outcome, Paystack
 from tests.conftest import auth_headers
@@ -82,6 +82,20 @@ def test_a_fresh_price_edit_counts_as_use(client):
     headers = walk_in(client)
 
     assert products(client, headers)["BREAD"]["price_pesewas"] == 1700
+
+
+def test_a_demo_holding_out_of_date_sample_data_is_brought_up_to_date(client):
+    """A deployed demo shop keeps its rows, so new sample transaction IDs have to replace the old ones."""
+    seed.run()
+    with SessionLocal() as db:
+        for sale in db.query(Sale).filter(Sale.momo_reference.is_not(None)):
+            sale.momo_reference = "OLD." + sale.momo_reference
+        db.commit()
+    leave_alone(31)
+
+    refs = {s["momo_reference"] for s in sales(client, walk_in(client))}
+
+    assert refs == {ref for _, _, ref, _ in seed.SALES}
 
 
 def test_an_untouched_demo_is_not_rewritten(client):

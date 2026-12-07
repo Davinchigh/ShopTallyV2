@@ -321,7 +321,7 @@ export default function Sell({ shopName, isDemo, onSold }: { shopName: string; i
               {items > 0 && method === "momo" && manual && <button className="add-ref" onClick={() => { setManual(false); setShowRef(false); }}>Send them a prompt instead</button>}
               {items > 0 && method === "momo" && manual && (showRef ? (
                 <label className="ref">MoMo transaction ID
-                  <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="MP251105.0812.A1" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoFocus />
+                  <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="MP261105.0812.A1" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoFocus />
                 </label>
               ) : <button className="add-ref" onClick={() => setShowRef(true)}>Add the transaction ID, if you have it</button>)}
               {items > 0 && method === "cash" && (

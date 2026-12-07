@@ -136,9 +136,9 @@ def test_reconciliation_end_to_end_with_sample_statement(client, owner, sample_d
             body["momo_reference"] = ref
         assert client.post("/api/sales", headers=owner, json=body).status_code == 201
 
-    sell("2026-11-05T08:12:00", [{"product_id": milo["id"], "quantity": 1}], ref="MP251105.0812.A1")
+    sell("2026-11-05T08:12:00", [{"product_id": milo["id"], "quantity": 1}], ref="MP261105.0812.A1")
     sell("2026-11-05T10:05:00", [{"product_id": rice["id"], "quantity": 1}])
-    sell("2026-11-05T13:15:00", [{"product_id": oil["id"], "quantity": 2}], ref="MP251105.1316.C7")
+    sell("2026-11-05T13:15:00", [{"product_id": oil["id"], "quantity": 2}], ref="MP261105.1316.C7")
     sell("2026-11-05T15:50:00", [{"product_id": milo["id"], "quantity": 2}])
     sell("2026-11-05T09:40:00", [{"product_id": milo["id"], "quantity": 1}], method="cash")  # ignored
 
@@ -147,7 +147,7 @@ def test_reconciliation_end_to_end_with_sample_statement(client, owner, sample_d
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["momo_sales_count"] == 4
-    assert {m["transaction_id"] for m in body["matches"]} == {"MP251105.0812.A1", "MP251105.1007.B4"}
+    assert {m["transaction_id"] for m in body["matches"]} == {"MP261105.0812.A1", "MP261105.1007.B4"}
     kinds = sorted(e["kind"] for e in body["exceptions"])
     # 11:33 GHS 51 and 14:00 GHS 25 have no sale here, the oil sale was underpaid,
     # the 15:50 Milo sale never got paid, and one line is a duplicate.

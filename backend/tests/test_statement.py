@@ -38,7 +38,7 @@ def test_sample_statement_keeps_only_credits():
     rows, skipped = parse_statement(SAMPLE.read_text())
     assert skipped == []
     ids = [r.transaction_id for r in rows]
-    assert "MP251105.1430.E5" not in ids  # cash out is money leaving
+    assert "MP261105.1430.E5" not in ids  # cash out is money leaving
     assert len(rows) == 6  # five credits plus one duplicate line
     assert rows[0].amount_pesewas == 4500
 

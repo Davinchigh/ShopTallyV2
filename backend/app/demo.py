@@ -4,6 +4,7 @@ Anyone can walk in and change it. When someone walks in, the shop differs from t
 nobody has changed it for a while, it is set back, so a shop someone is using is left as it is.
 """
 
+from collections import Counter
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select
@@ -23,9 +24,10 @@ def _changed(db: Session, shop: Shop) -> bool:
     ).all()
     if {tuple(row) for row in products} != sample_products():
         return True
-    sales = db.scalar(select(func.count(Sale.id)).where(Sale.shop_id == shop.id))
+    # Transaction IDs too: they have to match the sample statement the app ships with.
+    sales = db.scalars(select(Sale.momo_reference).where(Sale.shop_id == shop.id)).all()
     prompts = db.scalar(select(func.count(Payment.id)).where(Payment.shop_id == shop.id))
-    return sales != len(SALES) or prompts > 0
+    return Counter(sales) != Counter(ref for _, _, ref, _ in SALES) or prompts > 0
 
 
 def _in_use(db: Session, shop: Shop) -> bool:
