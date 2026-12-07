@@ -274,5 +274,5 @@ details.section summary { cursor: pointer; font-weight: 600; min-height: 44px; d
 .masthead .brand, .auth .brand { color: var(--hero-ink); }
 @media (prefers-reduced-motion: reduce) {
   .view { animation: none; }
-  .intro .tally line, .intro .word span { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
+  .intro .tally line, .intro .tally line.slash, .intro .word span { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
 }

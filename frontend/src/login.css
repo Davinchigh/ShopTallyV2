@@ -37,8 +37,9 @@
 @media (hover: hover) { .one-line button:not(:disabled):hover, .sign:hover { background: var(--mist, #f5f6f1); } }
 .rest { display: grid; gap: 10px; animation: card-in 280ms var(--ease) both; }
 .rest label { display: grid; gap: 6px; color: var(--soft-ink, #5c6052); font-size: 14px; font-weight: 500; }
-.who { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--mist, #f5f6f1); color: var(--ink); font-weight: 500; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
-.who span { color: var(--kontomire); font-weight: 600; margin-left: 12px; }
+.who { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--mist, #f5f6f1); color: var(--ink); font-weight: 500; cursor: pointer; text-align: left; }
+.who .mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .swap { flex: none; color: var(--kontomire); font-weight: 600; margin-left: 12px; }
 .door-error { color: var(--low, #b3122b); font-size: 14px; font-weight: 500; }
 
 .door-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--soft-ink, #5c6052); font-size: 14px; }

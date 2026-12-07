@@ -93,7 +93,7 @@ export default function Login({ onDone }: { onDone: () => void }) {
             </div>
           ) : (
             <div className="rest">
-              <button type="button" className="who" onClick={() => { setStep("email"); setTimeout(() => emailRef.current?.focus()); }}>{email}<span>Change</span></button>
+              <button type="button" className="who" onClick={() => { setStep("email"); setTimeout(() => emailRef.current?.focus()); }}><span className="mail">{email}</span><span className="swap">Change</span></button>
               {mode === "register" && <label>Shop name<input value={shop} onChange={(e) => setShop(e.target.value)} required minLength={2} autoComplete="organization" autoFocus /></label>}
               <label>Password
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoFocus={mode === "login"} autoComplete={mode === "login" ? "current-password" : "new-password"} />
