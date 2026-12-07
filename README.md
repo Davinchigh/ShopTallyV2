@@ -93,7 +93,7 @@ Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_OR
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 101 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
+cd backend && pytest -q      # 102 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
 cd frontend && npm test      # money formatting and parsing, MoMo numbers
 ```
 
