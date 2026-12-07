@@ -1,5 +1,9 @@
+from datetime import datetime
 from pathlib import Path
 
+import pytest
+
+from app import schemas
 from tests.conftest import auth_headers
 
 SAMPLE = Path(__file__).resolve().parents[2] / "sample-data" / "momo_statement_sample.csv"
@@ -93,7 +97,19 @@ def test_cash_sale_cannot_carry_momo_reference(client, owner):
     assert r.status_code == 422
 
 
-def test_daily_report(client, owner):
+@pytest.fixture
+def sample_day(monkeypatch):
+    """Pin the back-fill clock to the sample statement's day, so these tests don't expire after 31 days."""
+
+    class SampleDay(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 11, 5, 23, 0, tzinfo=tz)
+
+    monkeypatch.setattr(schemas, "datetime", SampleDay)
+
+
+def test_daily_report(client, owner, sample_day):
     p = make_product(client, owner, stock=10)
     for method in ("cash", "momo", "momo"):
         client.post(
@@ -109,7 +125,7 @@ def test_daily_report(client, owner):
     assert r["sales_count"] == 3 and r["cash_pesewas"] == 4500 and r["momo_pesewas"] == 9000
 
 
-def test_reconciliation_end_to_end_with_sample_statement(client, owner):
+def test_reconciliation_end_to_end_with_sample_statement(client, owner, sample_day):
     milo = make_product(client, owner, sku="MILO", price=4500, stock=20)
     rice = make_product(client, owner, sku="RICE", price=12000, stock=5, name="Rice")
     oil = make_product(client, owner, sku="OIL", price=3800, stock=10, name="Oil")
@@ -146,8 +162,6 @@ def test_reconciliation_rejects_unusable_file(client, owner):
 
 
 def test_production_refuses_placeholder_signing_key():
-    import pytest
-
     from app.config import Settings
 
     with pytest.raises(RuntimeError):
