@@ -35,7 +35,7 @@
 .one-line button, .sign { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--field, #d3d5cb); color: var(--ink); font-weight: 600; cursor: pointer; }
 .one-line button:disabled { color: #8a8d82; cursor: default; }
 @media (hover: hover) { .one-line button:not(:disabled):hover, .sign:hover { background: var(--mist, #f5f6f1); } }
-.rest { display: grid; gap: 10px; animation: card-in 280ms var(--ease) both; }
+.rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; animation: card-in 280ms var(--ease) both; }
 .rest label { display: grid; gap: 6px; color: var(--soft-ink, #5c6052); font-size: 14px; font-weight: 500; }
 .who { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--mist, #f5f6f1); color: var(--ink); font-weight: 500; cursor: pointer; text-align: left; }
 .who .mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
