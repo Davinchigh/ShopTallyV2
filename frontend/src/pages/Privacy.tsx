@@ -1,5 +1,8 @@
-import { Logo } from "../ui";
+/** Privacy notice: what ShopTally stores, and what it does not. */
 
+import { Logo } from "../components/ui";
+
+/** The privacy page. */
 export default function Privacy({ onBack }: { onBack: () => void }) {
   return (
     <div className="auth">

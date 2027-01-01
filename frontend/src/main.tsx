@@ -1,3 +1,5 @@
+/** Mount the React app and wire Sentry's root error handlers. */
+
 import { rootErrorHandlers } from "./instrument";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
