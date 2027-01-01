@@ -147,4 +147,4 @@ cd frontend && npm test      # money formatting and parsing, MoMo numbers
 * Letting the owner resolve a flag (for example "personal transfer, not a sale") and keeping that history.
 * Multiple staff accounts per shop with roles.
 
-Built by [Benedict Frimpong Boateng](https://benedict-frimpong-boateng.vercel.app) with Claude Code.
+Built by [Benedict Frimpong Boateng](https://benedict-frimpong-boateng.vercel.app).
