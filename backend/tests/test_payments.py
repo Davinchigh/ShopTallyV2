@@ -10,7 +10,7 @@ import pytest
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import Payment, Product, Sale
-from app.routers import payments
+from app.services import payments
 from app.services.momo import Outcome, Paystack, PhoneError, Simulator, ghana_phone, signed_by_paystack
 
 

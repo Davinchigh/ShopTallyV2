@@ -34,10 +34,12 @@ def mask(value: Any) -> Any:
 
 
 def before_send(event: dict, _hint: dict) -> dict:
+    """Mask phone numbers in a Sentry event or breadcrumb before it leaves the server."""
     return mask(event)
 
 
 def options(settings: Settings) -> dict:
+    """Sentry init options that keep personal data off the report."""
     return {
         "dsn": settings.sentry_dsn,
         "environment": settings.environment,

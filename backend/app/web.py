@@ -8,10 +8,14 @@ from fastapi.staticfiles import StaticFiles
 
 
 class WebFiles(StaticFiles):
+    """Static files with cache headers that survive Vercel's fixed file dates."""
+
     def is_not_modified(self, response_headers, request_headers) -> bool:
+        """Never treat a page as unchanged: Vercel gives every release the same date."""
         return False
 
     def file_response(self, full_path, stat_result, scope, status_code=200):
+        """Hashed assets can be cached for a year. HTML must be rechecked on every visit."""
         response = super().file_response(full_path, stat_result, scope, status_code)
         for header in ("etag", "last-modified"):
             if header in response.headers:

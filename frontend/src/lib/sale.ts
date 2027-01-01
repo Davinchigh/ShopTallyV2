@@ -1,4 +1,6 @@
-import type { Product } from "./api";
+/** Till helpers: basket quantities, likely cash notes, receipts and Ghana MoMo numbers. */
+
+import type { Product } from "../api/types";
 import { amount, ghs } from "./money";
 
 /** Product id to quantity. */
@@ -32,6 +34,7 @@ export function likelyCash(total: number): number[] {
 export type Line = { name: string; quantity: number; price: number };
 export type Receipt = { id: number; total: number; method: "cash" | "momo"; change: number; lines: Line[]; note?: string };
 
+/** Receipt numbers are shown as four digits, for example 0007. */
 export const receiptNo = (id: number) => String(id).padStart(4, "0");
 
 /** A plain-text receipt the shop can send on WhatsApp. */

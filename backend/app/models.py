@@ -11,6 +11,7 @@ from .db import Base
 
 
 def utcnow() -> datetime:
+    """Naive UTC now. Datetimes are stored without a timezone and converted at the edge."""
     return datetime.now(UTC).replace(tzinfo=None)
 
 

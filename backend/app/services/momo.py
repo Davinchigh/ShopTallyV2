@@ -27,7 +27,7 @@ NETWORK_NAMES = {"mtn": "MTN", "vod": "Telecel", "atl": "AirtelTigo"}
 
 
 class PhoneError(ValueError):
-    pass
+    """The number is not a Ghana MoMo number ShopTally can charge."""
 
 
 def ghana_phone(raw: str) -> tuple[str, str]:
@@ -51,20 +51,25 @@ class Outcome:
 
 
 class Simulator:
+    """Stand-in for Paystack. Used by the demo shop and any install without a secret key."""
+
     name = "simulator"
     APPROVE_AFTER = 6  # seconds
 
     def charge(self, reference: str, amount: int, phone: str, network: str, email: str) -> Outcome:
+        """Start a simulated prompt. Numbers ending in 111 ask for a code."""
         if phone.endswith("111"):
             return Outcome("otp", "Ask the customer for the code their network sent them (any 6 digits in the demo)")
         return Outcome("pending", "Prompt sent. Ask the customer to approve it on their phone.")
 
     def submit_otp(self, reference: str, otp: str) -> Outcome:
+        """Accept any 4 to 8 digit code in the demo."""
         if not (otp.isdigit() and 4 <= len(otp) <= 8):
             return Outcome("otp", "That code doesn't look right. Try again.")
         return Outcome("pending", "Code accepted. Ask the customer to approve it on their phone.")
 
     def check(self, reference: str, amount: int, phone: str, sent_at: datetime, now: datetime) -> Outcome:
+        """Approve after a few seconds, or decline numbers ending in 000."""
         if (now - sent_at).total_seconds() < self.APPROVE_AFTER:
             return Outcome("pending")
         if phone.endswith("000"):
@@ -73,7 +78,7 @@ class Simulator:
 
 
 class ProviderError(RuntimeError):
-    pass
+    """Paystack could not be reached, or answered in a way that is not a payment result."""
 
 
 USER_AGENT = "ShopTally/1.0 (+https://github.com/Davinchigh/shoptallyV2)"
@@ -82,6 +87,8 @@ NOT_FOUND_GRACE_SECONDS = 30
 
 
 class Paystack:
+    """Paystack Charge API. Amounts are sent as pesewas, which is what Paystack expects for GHS."""
+
     name = "paystack"
     BASE = "https://api.paystack.co"
 
@@ -89,6 +96,7 @@ class Paystack:
         self.secret_key = secret_key
 
     def _call(self, method: str, path: str, body: dict | None = None) -> dict:
+        """HTTP call to Paystack. Timeouts and 5xx become ProviderError so the till keeps waiting."""
         req = urllib.request.Request(
             self.BASE + path,
             method=method,
@@ -116,6 +124,7 @@ class Paystack:
 
     @staticmethod
     def _outcome(reply: dict) -> Outcome:
+        """Map a Paystack charge reply onto pending, otp, paid or failed."""
         data = reply.get("data") or {}
         status = data.get("status")
         text = data.get("display_text") or data.get("message") or data.get("gateway_response") or reply.get("message") or ""
@@ -132,6 +141,7 @@ class Paystack:
         return Outcome("failed", text or "The payment didn't go through")
 
     def charge(self, reference: str, amount: int, phone: str, network: str, email: str) -> Outcome:
+        """Ask Paystack to send a MoMo prompt. Amount is whole pesewas."""
         return self._outcome(
             self._call(
                 "POST",
@@ -147,9 +157,11 @@ class Paystack:
         )
 
     def submit_otp(self, reference: str, otp: str) -> Outcome:
+        """Send the code the customer read out."""
         return self._outcome(self._call("POST", "/charge/submit_otp", {"otp": otp, "reference": reference}))
 
     def check(self, reference: str, amount: int, phone: str, sent_at: datetime, now: datetime) -> Outcome:
+        """Ask Paystack whether this charge has been paid. A missing charge is pending for a short grace period."""
         reply = self._call("GET", f"/charge/{reference}")
         if reply.get("code") == "transaction_not_found":
             # Paystack has no charge with this reference, so the prompt never went out and no money can move.

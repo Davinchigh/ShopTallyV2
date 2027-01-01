@@ -1,3 +1,5 @@
+"""Request and response shapes. Validation happens here; shop rules live in services."""
+
 from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -84,6 +86,7 @@ class SaleIn(BaseModel):
     @field_validator("momo_reference")
     @classmethod
     def strip_reference(cls, v: str | None) -> str | None:
+        """Treat a blank MoMo reference as missing."""
         v = (v or "").strip()
         return v or None
 

@@ -1,6 +1,8 @@
-// Error monitoring with Sentry. Off unless VITE_SENTRY_DSN is set at build time.
-// Only crashes are reported: no session replay, no IP or user details, no request or response
-// bodies (they can hold a customer's MoMo number), no cookies.
+/** Error monitoring with Sentry. Off unless VITE_SENTRY_DSN is set at build time.
+ *
+ * Only crashes are reported: no session replay, no IP or user details, no request or response
+ * bodies (they can hold a customer's MoMo number), no cookies.
+ */
 import * as Sentry from "@sentry/react";
 
 const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;

@@ -1,3 +1,5 @@
+"""FastAPI app: settings check, table create, CORS, routers and the health check."""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -12,6 +14,7 @@ from .routers import auth, payments, products, reconciliation, sales
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    """Refuse a weak production secret, then create tables if they are missing."""
     get_settings().check()
     Base.metadata.create_all(bind=engine)
     yield
@@ -41,6 +44,7 @@ app.include_router(payments.router)
 
 @app.get("/api/health", tags=["health"])
 def health() -> dict[str, str]:
+    """Liveness check: the process is up and the database answers."""
     with engine.connect() as conn:
         conn.execute(text("select 1"))
     return {"status": "ok", "database": "ok"}

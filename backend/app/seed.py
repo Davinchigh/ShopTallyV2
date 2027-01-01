@@ -86,6 +86,7 @@ def sample_products() -> set[tuple[str, str, int, int, int]]:
 
 
 def run() -> None:
+    """Create the demo shop once. Does nothing if it already exists."""
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         if db.scalar(select(Shop).where(Shop.email == DEMO_EMAIL)):

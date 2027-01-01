@@ -1,3 +1,5 @@
+"""App settings from the environment. Secrets never live in code."""
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -41,9 +43,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
+        """CORS origins as a list, split on commas."""
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 @lru_cache
 def get_settings() -> Settings:
+    """Cached settings object. Tests patch fields on this same instance."""
     return Settings()

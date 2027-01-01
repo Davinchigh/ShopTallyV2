@@ -10,11 +10,11 @@ import os
 from datetime import timedelta
 
 from fastapi import Request
-from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .config import get_settings
-from .models import Attempt, utcnow
+from ..config import get_settings
+from ..models import Attempt, utcnow
+from ..repositories import attempts as attempt_rows
 
 MAX_FAILURES = 5
 LOCK_WINDOW = timedelta(minutes=15)
@@ -30,7 +30,7 @@ def key(kind: str, value: str) -> str:
 
 
 def client_address(request: Request) -> str:
-    # Vercel writes x-forwarded-for itself. Anywhere else a visitor could make the header up.
+    """The visitor's address. On Vercel the platform writes x-forwarded-for; elsewhere that header can be made up."""
     if os.environ.get("VERCEL"):
         forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
         if forwarded:
@@ -41,21 +41,22 @@ def client_address(request: Request) -> str:
 def take(db: Session, name: str, limit: int, window: timedelta) -> int:
     """Count one try. 0 if it may go ahead, otherwise the seconds until another one can."""
     now = utcnow()
-    db.execute(delete(Attempt).where(Attempt.created_at < now - KEEP))
+    attempt_rows.delete_older_than(db, now - KEEP)
     db.commit()  # on its own: MySQL can deadlock a range delete against another visitor's insert
     attempt = Attempt(key=name, created_at=now)
-    db.add(attempt)
+    attempt_rows.add(db, attempt)
     # Saved before counting, so tries made at the same moment cannot all slip under the limit.
     db.commit()
-    recent = (Attempt.key == name, Attempt.created_at > now - window)
-    if db.scalar(select(func.count(Attempt.id)).where(*recent)) <= limit:
+    since = now - window
+    if attempt_rows.count_since(db, name, since) <= limit:
         return 0
-    db.delete(attempt)  # a refused try must not make the wait longer
+    attempt_rows.delete_one(db, attempt)  # a refused try must not make the wait longer
     db.commit()
-    oldest = db.scalar(select(func.min(Attempt.created_at)).where(*recent)) or now
+    oldest = attempt_rows.oldest_since(db, name, since) or now
     return int((oldest + window - now).total_seconds()) + 1
 
 
 def clear(db: Session, name: str) -> None:
-    db.execute(delete(Attempt).where(Attempt.key == name))
+    """Forget counted tries for this key after a successful login."""
+    attempt_rows.delete_key(db, name)
     db.commit()

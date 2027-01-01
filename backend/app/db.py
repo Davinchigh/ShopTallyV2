@@ -1,3 +1,5 @@
+"""SQLAlchemy engine and request sessions. Pooling depends on SQLite, MySQL or serverless Postgres."""
+
 import os
 from collections.abc import Iterator
 
@@ -9,10 +11,11 @@ from .config import get_settings
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base for every table in models.py."""
 
 
 def make_engine(url: str):
+    """Build an engine for this database URL, with pooling that fits the host."""
     # hide_parameters: keep values such as customers' phone numbers out of database error messages.
     kwargs = {"pool_pre_ping": True, "hide_parameters": True}
     if url.startswith("sqlite"):
@@ -28,6 +31,7 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def get_db() -> Iterator[Session]:
+    """Yield a session for one request and close it afterwards."""
     db = SessionLocal()
     try:
         yield db

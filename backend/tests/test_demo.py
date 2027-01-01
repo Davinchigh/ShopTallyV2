@@ -2,10 +2,10 @@
 
 from datetime import timedelta
 
-from app import demo, seed
+from app import seed
 from app.db import SessionLocal
 from app.models import Payment, Product, Sale, StockMovement
-from app.routers import payments
+from app.services import demo, payments
 from app.services.momo import Outcome, Paystack
 from tests.conftest import auth_headers
 
