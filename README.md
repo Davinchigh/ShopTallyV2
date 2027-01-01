@@ -43,6 +43,28 @@ Money is stored and compared as whole pesewas (integers), so totals never drift 
 
 The statement reader finds columns by name (for example `Transaction ID`, `TXN ID` or `Financial Transaction ID`), accepts several date formats and amounts like `GHS 1,250.50`, keeps only incoming payments and reports any line it cannot read instead of failing the whole file. Statement exports differ between networks and change over time, so treat the column list in [`statement.py`](backend/app/services/statement.py) as a starting point: it is tested against the sample in [`sample-data/`](sample-data/), not against every real export.
 
+## How the code is split
+
+A change to one rule should stay in one place. The full write-up is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+**API** (`backend/app`):
+
+* `routers/`: HTTP only. Each handler reads the request and calls a service.
+* `services/`: shop rules for auth, stock, sales, MoMo prompts, reconciliation, the demo shop and rate limits. The statement reader and the matcher stay pure functions here.
+* `repositories/`: database reads and writes, including row locks and the guarded payment update.
+* `models.py` and `schemas.py`: tables and request/response shapes.
+* `config.py`: settings from the environment.
+
+**Web** (`frontend/src`):
+
+* `api/`: types, fetch helper and one function per endpoint.
+* `lib/`: pesewa maths, basket helpers, demo product pictures.
+* `hooks/`: screen state and API calls.
+* `components/`: markup. Shared pieces in `components/ui/`, till pieces in `components/sell/`.
+* `pages/`: each screen wires a hook to components.
+
+The web app talks only to the API. Routes hand pricing, stock and payment confirmation to services.
+
 ## Stack
 
 | Part | Choice |
@@ -93,7 +115,7 @@ Settings come from environment variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_OR
 ## Tests
 
 ```bash
-cd backend && pytest -q      # 102 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits
+cd backend && pytest -q      # 105 tests: statement parsing, matching rules, API flows, MoMo prompts, shop isolation, abuse limits, moved service helpers
 cd frontend && npm test      # money formatting and parsing, MoMo numbers
 ```
 
