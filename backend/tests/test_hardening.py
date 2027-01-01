@@ -5,9 +5,10 @@ from datetime import UTC, datetime, timedelta, timezone
 
 from sqlalchemy import select
 
-from app import seed, throttle
+from app import seed
 from app.db import SessionLocal
 from app.models import Attempt
+from app.services import throttle
 from tests.test_api import make_product
 
 
