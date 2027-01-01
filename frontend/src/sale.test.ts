@@ -1,9 +1,19 @@
+/** Basket, cash notes, receipts, catalogue looks and MoMo numbers. */
+
 import { describe, expect, it } from "vitest";
 import type { Product } from "./api";
-import { categories, categoryOf, lookOf } from "./catalogue";
-import { bump, likelyCash, momoNumber, receiptText, spaced, tidy } from "./sale";
+import { categories, categoryOf, lookOf } from "./lib/catalogue";
+import { bump, likelyCash, momoNumber, receiptText, spaced, tidy } from "./lib/sale";
 
-const product = (id: number, stock: number): Product => ({ id, name: `P${id}`, sku: `P${id}`, price_pesewas: 100, stock, reorder_level: 1, low_stock: false });
+const product = (id: number, stock: number): Product => ({
+  id,
+  name: `P${id}`,
+  sku: `P${id}`,
+  price_pesewas: 100,
+  stock,
+  reorder_level: 1,
+  low_stock: false,
+});
 
 describe("basket", () => {
   it("never sells more than is in stock, or less than nothing", () => {
@@ -43,7 +53,16 @@ describe("likely cash", () => {
 
 describe("receipt", () => {
   it("lists each line and the total in cedis", () => {
-    const text = receiptText("Auntie Ama's", { id: 7, total: 9400, method: "momo", change: 0, lines: [{ name: "Milo", quantity: 2, price: 4500 }, { name: "Kalyppo", quantity: 1, price: 400 }] });
+    const text = receiptText("Auntie Ama's", {
+      id: 7,
+      total: 9400,
+      method: "momo",
+      change: 0,
+      lines: [
+        { name: "Milo", quantity: 2, price: 4500 },
+        { name: "Kalyppo", quantity: 1, price: 400 },
+      ],
+    });
     expect(text).toContain("Receipt 0007");
     expect(text).toContain("2 × Milo: 90.00");
     expect(text).toContain("Total: GHS 94.00 (MoMo)");

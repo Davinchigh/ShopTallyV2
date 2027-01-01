@@ -1,5 +1,7 @@
+/** Pesewa formatting, parsing and cart totals. */
+
 import { describe, expect, it } from "vitest";
-import { cartTotal, ghs, toPesewas } from "./money";
+import { cartTotal, ghs, toPesewas } from "./lib/money";
 
 describe("ghs", () => {
   it("formats pesewas as cedis", () => {
@@ -33,7 +35,7 @@ describe("cartTotal", () => {
 
 describe("amount", () => {
   it("drops the currency but keeps separators and sign", async () => {
-    const { amount } = await import("./money");
+    const { amount } = await import("./lib/money");
     expect(amount(41200)).toBe("412.00");
     expect(amount(1234567)).toBe("12,345.67");
     expect(amount(-7100)).toBe("-71.00");
