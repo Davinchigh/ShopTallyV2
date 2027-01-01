@@ -57,14 +57,17 @@ class Result:
 
 
 def ghs(pesewas: int) -> str:
+    """Format pesewas as cedis for flag messages. Display only; matching uses the integer."""
     return f"GHS {pesewas / 100:,.2f}"
 
 
 def _minutes(a: datetime, b: datetime) -> float:
+    """Minutes between a sale and a payment, to one decimal."""
     return round(abs((a - b).total_seconds()) / 60, 1)
 
 
 def reconcile(sales: list[MomoSale], rows: list[StatementRow], window_minutes: int = 30) -> Result:
+    """Match sales to statement rows: transaction id first, then amount and time."""
     result = Result()
     window = timedelta(minutes=window_minutes)
 
